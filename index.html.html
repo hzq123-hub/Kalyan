@@ -1,0 +1,138 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>史纲 · 全景研习 2.0</title><style>
+:root{--ink:#302a25;--red:#963b32;--paper:#f8f4eb;--gold:#a77b45;--line:#e4d8c8}*{box-sizing:border-box}body{margin:0;background:#eee8dd;color:var(--ink);font:16px/1.65 system-ui,-apple-system,sans-serif}header{background:#782d29;color:#fff4df;padding:28px max(5vw,16px);border-bottom:5px solid #bf985c}header h1{font-size:clamp(25px,4vw,40px);margin:0}header p{margin:4px 0;color:#ead4b9}main{max-width:1180px;margin:auto;padding:18px}nav{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 18px}button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;background:#fffaf2;color:var(--ink);padding:8px 13px}button:hover,button.active{background:var(--red);color:white}input,select{padding:10px;border:1px solid var(--line);border-radius:8px;background:white;max-width:100%}.panel,article{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}.grid article{margin:0}.stats strong{font-size:30px;color:var(--red);display:block}.stats span,small{color:#796c5c}.hero{background:linear-gradient(110deg,#f9f4e8,#e8d6b7);padding:25px;border-radius:12px;margin-bottom:15px}.hero h2,h2,h3{margin:0 0 8px}h2{font-size:23px}h3{font-size:18px}.tag{display:inline-block;color:var(--red);background:#f0dfd4;border-radius:5px;padding:2px 8px;font-size:12px;margin:0 5px 5px 0}.time{border-left:3px solid var(--gold);padding-left:17px}.time article{position:relative}.time article:before{content:'';position:absolute;left:-24px;top:24px;width:10px;height:10px;background:var(--red);border-radius:50%}summary{cursor:pointer;font-weight:650}details p{margin:8px 0}.tip{background:#eee3ce;padding:9px;border-radius:6px;color:#684e2e}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.options button{display:block;width:100%;text-align:left;margin:7px 0}.good{background:#d9ebdb!important;color:#215b38!important}.bad{background:#f3d9d4!important;color:#8b2924!important}.flash{min-height:180px;display:grid;place-content:center;text-align:center;background:#fffaf0;border:1px solid var(--line);border-radius:12px;padding:25px;font-size:22px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:500px}td,th{padding:12px;text-align:left;border-bottom:1px solid var(--line)}th{background:#e8d9bf}.progress{height:8px;background:#e4d8c8;border-radius:8px;overflow:hidden}.progress i{display:block;height:100%;background:var(--red)}footer{font-size:13px;color:#786b5d;text-align:center;padding:20px}@media(max-width:600px){main{padding:10px}header{padding:20px 15px}.panel{padding:12px}nav button{font-size:13px}}
+</style></head><body><header><small style="color:#e8c999">2027 考研政治 · 个人复习中心</small><h1>史纲 · 全景研习</h1><p>从历史脉络到考点辨析，再到主动回忆</p></header><main><nav id="nav"></nav><div id="view"></div><footer>学习资料扩充版 · 非官方题库 · 重点标记不代表考试预测</footer></main><script>
+const TIMELINE = [
+  {y:"1840", t:"鸦片战争", d:"近代史起点，中国开始沦为半殖民地半封建社会。", star:true},
+  {y:"1851-1864", t:"太平天国运动", d:"农民阶级的探索，沉重打击了清王朝，但最终失败。", star:false},
+  {y:"1861-1895", t:"洋务运动", d:"地主阶级自救，中体西用，甲午战败标志破产。", star:true},
+  {y:"1898", t:"戊戌变法", d:"资产阶级维新派改良，思想启蒙。", star:true},
+  {y:"1900-1901", t:"八国联军侵华", d:"《辛丑条约》签订，中国完全沦为半殖民地半封建社会。", star:true},
+  {y:"1911", t:"辛亥革命", d:"推翻帝制，建立共和。局限：没有改变半殖民地半封建社会性质。", star:true},
+  {y:"1915", t:"新文化运动", d:"提倡民主与科学，为马克思主义传播创造条件。", star:true},
+  {y:"1919", t:"五四运动", d:"新民主主义革命开端。", star:true},
+  {y:"1934-1936", t:"红军长征", d:"遵义会议是生死攸关转折点。长征精神。", star:true},
+  {y:"1937-1945", t:"全面抗战", d:"第二次国共合作，抗日民族统一战线。", star:true},
+  {y:"1946-1949", t:"解放战争", d:"三大战役、七届二中全会、新中国成立。", star:true},
+  {y:"1956", t:"三大改造完成", d:"社会主义制度基本确立。", star:true},
+  {y:"1978", t:"十一届三中全会", d:"改革开放伟大转折。", star:true},
+  {y:"2021", t:"建党百年", d:"全面建成小康社会。", star:true}
+];
+
+const MEETINGS = [
+  {y:"1922 二大", t:"中共二大", d:"提出彻底的反帝反封建的民主革命纲领（最低纲领）。", star:true},
+  {y:"1927 八七", t:"八七会议", d:"确定土地革命和武装反抗国民党总方针，毛泽东提“枪杆子里面出政权”。", star:true},
+  {y:"1929 古田", t:"古田会议", d:"确立了思想建党、政治建军原则。", star:true},
+  {y:"1935 遵义", t:"遵义会议", d:"开始确立以毛泽东同志为主要代表的马克思主义正确路线在党中央的领导地位；独立自主解决中国革命问题。", star:true},
+  {y:"1935 瓦窑堡", t:"瓦窑堡会议", d:"确立建立抗日民族统一战线的策略方针。", star:true},
+  {y:"1945 七大", t:"中共七大", d:"毛泽东思想写入党章。提出三大优良作风。", star:true},
+  {y:"1949 七届二中", t:"七届二中全会", d:"工作重心由乡村转向城市；提出“两个务必”。", star:true},
+  {y:"1956 八大", t:"中共八大", d:"主要矛盾（人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾），集中力量发展生产力。", star:true},
+  {y:"1978 十一届三中", t:"十一届三中全会", d:"实事求是；抛弃阶级斗争为纲；实行改革开放。", star:true},
+  {y:"1992 十四大", t:"中共十四大", d:"明确建立社会主义市场经济体制的目标。", star:true},
+  {y:"2017 十九大", t:"中共十九大", d:"习近平新时代中国特色社会主义思想确立为指导思想。", star:true}
+];
+
+const WARS = [
+  {y:"1937.7 爆发", t:"七七事变", d:"全民族抗战开始。", star:true},
+  {y:"1937.9", t:"抗日民族统一战线正式形成", d:"国共第二次合作。中共将红军改编为八路军、新四军。", star:true},
+  {y:"1938 防御阶段", t:"正面与敌后战场", d:"国民党正面战场（淞沪、太原、徐州、武汉会战）；中共敌后战场（平型关大捷、开辟敌后根据地）。", star:true},
+  {y:"1938.5-6", t:"《论持久战》", d:"毛泽东发表，科学预测抗战将经历战略防御、战略相持、战略反攻三个阶段。", star:true},
+  {y:"1938.10起", t:"战略相持阶段", d:"日本对国民党采取“政治诱降为主、军事打击为辅”。中共在敌后开展大生产运动、延安整风。", star:true},
+  {y:"1945.8", t:"战略反攻与胜利", d:"日本宣布无条件投降。抗战胜利是近代以来中国人民反抗外敌入侵第一次取得完全胜利。", star:true},
+  {y:"1946-1949 解放战争", t:"三大战役", d:"辽沈、淮海、平津战役。基本消灭国民党军队主力。", star:true},
+  {y:"1949.4", t:"渡江战役", d:"解放南京，宣告国民党反动统治覆灭。", star:true}
+];
+
+const LAND = [
+  {y:"1927—1937 土地革命", t:"打土豪、分田地", d:"没收地主土地分配给农民，依靠贫雇农，联合中农，限制富农，消灭地主阶级。", star:true},
+  {y:"1937—1945 抗日战争", t:"减租减息", d:"为了团结地主抗日，政策由没收改为“地主减租减息，农民交租交息”。", star:true},
+  {y:"1946—1949 解放战争", t:"《中国土地法大纲》", d:"1947年颁布，废除封建剥削土地制度，实行“耕者有其田”。", star:true},
+  {y:"1950—1952 建国初期", t:"《中华人民共和国土地改革法》", d:"废除地主土地所有制，实行农民土地所有制。", star:true},
+  {y:"1953—1956 三大改造", t:"农业合作化", d:"引导农民加入农业生产合作社，由农民所有转变为集体所有。", star:true},
+  {y:"1978 至今 改革开放", t:"家庭联产承包责任制", d:"包产到户，所有权归集体，经营权归农户。", star:true}
+];
+
+const ECO = [
+  {y:"1949—1952 建国初", t:"恢复国民经济", d:"没收官僚资本归国家所有，稳定物价，统一财经。", star:true},
+  {y:"1953—1957 一五计划", t:"优先发展重工业", d:"建立国家工业化的初步基础。", star:true},
+  {y:"1953—1956 三大改造", t:"一化三改", d:"过渡时期总路线，和平赎买资本主义工商业，社会主义制度确立。", star:true},
+  {y:"1978 十一届三中全会", t:"改革开放", d:"对内改革（农村实行家庭联产承包责任制），对外开放。", star:true},
+  {y:"1980 经济特区", t:"深圳等四个特区", d:"对外开放的窗口和试验田。", star:false},
+  {y:"1992 十四大", t:"社会主义市场经济", d:"南方谈话突破思想束缚，十四大明确改革目标；市场在社会主义国家宏观调控下对资源配置起基础性作用。", star:true}
+];
+
+const CARDS = [
+  {q:"近代史两大历史任务", a:"争取民族独立、人民解放（前提）；实现国家富强、人民幸福（目的）。"},
+  {q:"洋务运动与戊戌变法的区别", a:"洋务：地主阶级，学器物（中体西用）；维新：资产阶级，学制度（君主立宪）。"},
+  {q:"辛亥革命的意义与局限", a:"意义：推翻帝制，建立共和；局限：没有改变半殖民地半封建社会性质，没有完成反帝反封建任务。"},
+  {q:"五四运动为何是新民主主义开端？", a:"领导阶级（无产阶级）、指导思想（马克思主义）、革命前途（社会主义）发生变化。"},
+  {q:"八七会议", a:"1927年｜枪杆子出政权｜确定土地革命和武装反抗国民党总方针。"},
+  {q:"遵义会议", a:"1935年｜生死攸关转折点｜确立毛泽东正确领导｜独立自主解决中国革命问题。"},
+  {q:"中共七大", a:"1945年｜毛泽东思想写入党章｜三大优良作风。"},
+  {q:"七届二中全会", a:"1949年｜工作重心由乡村转向城市｜两个务必。"},
+  {q:"中共八大", a:"1956年｜主要矛盾：人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾｜集中力量发展生产力。"},
+  {q:"十一届三中全会", a:"1978年｜以经济建设为中心｜改革开放伟大转折。"},
+  {q:"土地政策演变（核心线索）", a:"打土豪分田地(1927) → 减租减息(1937) → 耕者有其田(1947) → 农民所有制(1950) → 集体所有(1956) → 包产到户(1978)。"},
+  {q:"三大改造的意义", a:"1956年完成｜社会主义制度基本确立｜和平赎买资本主义工商业是创举。"},
+  {q:"十四大", a:"1992年｜明确建立社会主义市场经济体制的目标。"},
+  {q:"两次国共合作", a:"第一次：1924国民革命联合战线；第二次：1937抗日民族统一战线。"},
+  {q:"抗日民族统一战线策略", a:"发展进步势力，争取中间势力，孤立顽固势力。"},
+  {q:"新民主主义革命三大法宝", a:"统一战线、武装斗争、党的建设。"},
+  {q:"中国革命基本问题", a:"农民问题。无产阶级领导权是核心。"},
+  {q:"近代中国主要矛盾", a:"帝国主义和中华民族的矛盾（最主要）；封建主义和人民大众的矛盾。"},
+  {q:"抗日战争胜利的决定因素", a:"以爱国主义为核心的民族精神；全民族抗战。"},
+  {q:"《论持久战》三个阶段", a:"战略防御、战略相持、战略反攻。"}
+];
+
+const QUIZ = [
+  {q:"中国近代史的开端是？", o:["鸦片战争","甲午战争","五四运动","辛亥革命"], a:0},
+  {q:"中国完全沦为半殖民地半封建社会的标志是？", o:["《南京条约》","《马关条约》","《辛丑条约》","《北京条约》"], a:2},
+  {q:"提出“枪杆子里面出政权”的会议是？", o:["中共二大","八七会议","遵义会议","中共七大"], a:1},
+  {q:"确立毛泽东思想为党的指导思想的会议是？", o:["八七会议","遵义会议","中共七大","七届二中全会"], a:2},
+  {q:"提出“两个务必”的会议是？", o:["中共七大","七届二中全会","中共八大","十一届三中全会"], a:1},
+  {q:"决定党的工作重心由乡村转移到城市的会议是？", o:["遵义会议","七届二中全会","中共八大","十一届三中全会"], a:1},
+  {q:"1956年中共八大指出的主要矛盾是？", o:["无产阶级同资产阶级的矛盾","先进的社会制度同落后的社会生产力之间的矛盾","人民日益增长的物质文化需要同落后的社会生产之间的矛盾","帝国主义与中华民族的矛盾"], a:1},
+  {q:"抗日战争时期实行的土地政策是？", o:["打土豪分田地","减租减息","耕者有其田","包产到户"], a:1},
+  {q:"1950年土地改革法实行的是？", o:["地主土地所有制","农民土地所有制","集体土地所有制","国家土地所有制"], a:1},
+  {q:"三大改造中对资本主义工商业采取的政策是？", o:["没收","和平赎买","合作化","公私合营"], a:1},
+  {q:"改革开放的伟大转折点是？", o:["中共八大","南方谈话","十一届三中全会","中共十四大"], a:2},
+  {q:"明确提出建立社会主义市场经济体制目标是？", o:["十二大","十三大","十四大","十五大"], a:2},
+  {q:"新民主主义革命的三大法宝是？", o:["统一战线、武装斗争、党的建设","土地革命、武装斗争、根据地建设","实事求是、群众路线、独立自主","理论联系实际、密切联系群众、批评与自我批评"], a:0},
+  {q:"中国革命的基本问题是？", o:["工人问题","农民问题","知识分子问题","统一战线问题"], a:1},
+  {q:"习近平新时代中国特色社会主义思想确立为指导思想是在？", o:["十八大","十九大","二十大","建党百年"], a:1},
+  {q:"毛泽东提出“一切反动派都是纸老虎”是在？", o:["井冈山时期","解放战争时期","抗战时期","建国初期"], a:1},
+  {q:"抗战时期，中共在敌后战场开展的大规模生产自救运动是？", o:["大生产运动","延安整风","减租减息","土地改革"], a:0}
+];
+
+
+const EXTRA=[["近代史", "1842", "《南京条约》", "中国近代第一个不平等条约；割让香港岛、赔款、开放五口通商。", "开始沦为，不是完全沦为。"], ["近代史", "1856—1860", "第二次鸦片战争", "英法发动；《天津条约》《北京条约》进一步扩大侵略权益。", "半殖民地化程度加深。"], ["近代史", "1853", "《天朝田亩制度》", "体现农民平均分配土地的愿望，具有空想性。", "区别于《资政新篇》。"], ["近代史", "1859", "《资政新篇》", "洪仁玕提出带有资本主义色彩的改革方案。", "未能实施，不是农民土地纲领。"], ["近代史", "1894—1895", "甲午中日战争", "《马关条约》允许日本在通商口岸设厂，民族危机加深。", "洋务运动破产。"], ["近代史", "1905", "中国同盟会", "近代中国第一个领导资产阶级革命的全国性政党；纲领概括为三民主义。", "民族、民权、民生。"], ["近代史", "1912", "中华民国与临时约法", "南京临时政府成立；《中华民国临时约法》具有资产阶级共和国宪法性质。", "辛亥革命未完成反帝反封建任务。"], ["革命史", "1921", "中共一大", "宣告中国共产党成立；确定党的名称和奋斗目标。", "二大才提出民主革命纲领。"], ["会议", "1923", "中共三大", "决定共产党员以个人身份加入国民党，实行党内合作。", "第一次国共合作正式形成在1924年国民党一大。"], ["革命史", "1925—1927", "国民革命", "五卅运动、北伐战争推动革命高潮；1927年国共合作破裂。", "革命失败不等于革命毫无成果。"], ["革命史", "1927", "南昌起义", "打响武装反抗国民党反动派的第一枪。", "秋收起义后走向井冈山。"], ["革命史", "1927—1928", "井冈山革命根据地", "探索农村包围城市、武装夺取政权的道路。", "区别于城市中心道路。"], ["会议", "1937", "洛川会议", "通过抗日救国十大纲领，提出全面抗战路线。", "瓦窑堡会议提出统一战线策略方针。"], ["战争", "1931", "九一八事变", "中国人民抗日战争的起点，局部抗战开始。", "1937七七事变是全民族抗战开始。"], ["战争", "1935", "一二九运动", "促进抗日救亡运动新高潮。", "不是全面抗战起点。"], ["战争", "1936", "西安事变和平解决", "推动停止内战、一致抗日，成为时局转换枢纽。", "统一战线正式形成在1937年。"], ["战争", "1940", "百团大战", "八路军在华北开展的大规模对日作战，打击日军侵略气焰。", "区别于平型关大捷。"], ["革命史", "1942", "延安整风", "反对主观主义、宗派主义、党八股；以反对主观主义为主要任务。", "思想教育与党内团结。"], ["会议", "1945", "六届七中全会", "通过《关于若干历史问题的决议》。", "第一份历史决议。"], ["革命史", "1945", "重庆谈判", "签订《双十协定》，争取和平民主。", "全面内战爆发在1946年。"], ["革命史", "1947", "刘邓大军挺进大别山", "人民解放军战略进攻的重要标志。", "区别于战略决战三大战役。"], ["会议", "1949", "中国人民政治协商会议第一届全体会议", "通过《共同纲领》，具有临时宪法性质。", "1954年第一部宪法。"], ["建设史", "1949", "中华人民共和国成立", "新民主主义革命取得基本胜利，中国进入新民主主义社会。", "社会主义基本制度确立是1956年。"], ["建设史", "1954", "一届全国人大一次会议", "通过《中华人民共和国宪法》，确立人民代表大会制度。", "区别于1949年共同纲领。"], ["建设史", "1956", "《论十大关系》", "调动一切积极因素，为社会主义事业服务，探索适合中国国情的建设道路。", "不是《关于正确处理人民内部矛盾的问题》。"], ["建设史", "1957", "《关于正确处理人民内部矛盾的问题》", "区分敌我矛盾与人民内部矛盾，提出正确处理人民内部矛盾。", "社会主义社会仍有矛盾。"], ["会议", "1978", "真理标准问题讨论", "实践是检验真理的唯一标准，为十一届三中全会作思想准备。", "思想解放先于会议。"], ["会议", "1981", "十一届六中全会", "通过《关于建国以来党的若干历史问题的决议》。", "第二份历史决议。"], ["会议", "1982", "十二大", "提出建设有中国特色的社会主义。", "十三大系统阐述初级阶段理论。"], ["会议", "1987", "十三大", "系统阐述社会主义初级阶段理论和党的基本路线。", "一个中心、两个基本点。"], ["经济", "1982", "计划与市场", "计划经济为主、市场调节为辅。", "不是市场经济体制目标。"], ["经济", "1984", "十二届三中全会", "社会主义经济是公有制基础上的有计划的商品经济。", "城市经济体制改革全面展开。"], ["经济", "1993", "十四届三中全会", "通过关于建立社会主义市场经济体制若干问题的决定，明确基本框架。", "十四大提出目标，三中全会明确框架。"], ["经济", "1997", "十五大", "公有制为主体、多种所有制经济共同发展是社会主义初级阶段基本经济制度。", "所有制不等于分配制度。"], ["经济", "2002", "十六大", "提出两个毫不动摇；全面建设小康社会。", "区别于全面建成小康社会。"], ["经济", "2013", "十八届三中全会", "使市场在资源配置中起决定性作用和更好发挥政府作用。", "基础性到决定性。"], ["经济", "2019", "十九届四中全会", "基本经济制度包括所有制、分配制度和社会主义市场经济体制。", "三个方面要完整记忆。"], ["土地", "1928", "井冈山土地法", "土地革命初期探索，规定没收一切土地归苏维埃政府所有。", "1929兴国土地法改为没收公共土地及地主阶级土地。"], ["土地", "1946", "五四指示", "由减租减息向实现耕者有其田转变。", "1947中国土地法大纲进一步明确。"], ["土地", "1950", "土地改革法", "废除地主阶级封建剥削土地所有制，实行农民土地所有制。", "尚未集体化。"], ["土地", "2016", "农村土地三权分置", "落实集体所有权、稳定农户承包权、放活土地经营权。", "承包经营改革不改变集体所有。"], ["思想", "1938", "马克思主义中国化", "六届六中全会提出马克思主义中国化的命题。", "与1945指导思想确立区分。"], ["思想", "1940", "《新民主主义论》", "系统阐述新民主主义革命的政治、经济、文化纲领。", "区别于社会主义改造纲领。"], ["思想", "1997", "邓小平理论", "十五大确立为党的指导思想。", "十四大提出用建设有中国特色社会主义理论武装全党。"], ["思想", "2002", "三个代表重要思想", "十六大确立为党的指导思想；先进生产力、先进文化、最广大人民根本利益。", "核心在坚持党的先进性，本质在坚持执政为民。"], ["思想", "2012", "科学发展观", "十八大确立为党的指导思想；第一要义是发展，核心是以人为本，基本要求是全面协调可持续，根本方法是统筹兼顾。", "不要混淆四个层次。"], ["思想", "2017", "习近平新时代中国特色社会主义思想", "十九大确立为党的指导思想。", "新时代党的理论创新成果。"], ["会议", "2021", "十九届六中全会", "通过《关于党的百年奋斗重大成就和历史经验的决议》。", "第三份历史决议。"], ["会议", "2022", "二十大", "明确新时代新征程党的中心任务，以中国式现代化全面推进中华民族伟大复兴。", "区别于十九大新时代判断。"]];const baseGroups=[['通史',TIMELINE],['会议',MEETINGS],['战争',WARS],['土地',LAND],['经济',ECO]];
+const records=baseGroups.flatMap(([g,arr])=>arr.map(x=>({g,y:x.y,t:x.t,d:x.d,tip:''}))).concat(EXTRA.map(([g,y,t,d,tip])=>({g,y,t,d,tip}))).map((x,i)=>({...x,id:i}));
+const cards=CARDS.map(c=>({q:c.q,a:c.a})).concat(EXTRA.map(([g,y,t,d,tip])=>({q:`${t}（${y}）的内容与易混点？`,a:d+' '+tip})));
+const multi=[{q:'新民主主义革命的三大法宝包括哪些？',o:['统一战线','武装斗争','党的建设','土地私有化'],a:[0,1,2],why:'前三项是三大法宝。'},{q:'十九届四中全会概括的社会主义基本经济制度包括哪些？',o:['所有制制度','分配制度','社会主义市场经济体制','资本主义私有制'],a:[0,1,2],why:'所有制、分配制度、经济体制三个方面。'},{q:'抗日民族统一战线的策略方针包括哪些？',o:['发展进步势力','争取中间势力','孤立顽固势力','取消独立自主'],a:[0,1,2],why:'坚持独立自主原则。'},{q:'过渡时期总路线的一化三改包括哪些？',o:['社会主义工业化','农业改造','手工业改造','资本主义工商业改造'],a:[0,1,2,3],why:'一化是工业化，三改是三个领域的社会主义改造。'}];
+const generated=EXTRA.map(([g,y,t,d,tip],i)=>{let others=EXTRA.filter(x=>x[2]!==t&&x[3]!==d);let options=[d,...[3,13,23].map(n=>others[(i+n)%others.length][3])];let shift=i%4; options=options.slice(shift).concat(options.slice(0,shift));return {q:`下列关于${t}（${y}）的表述，正确的是？`,o:options,a:(4-shift)%4,why:d+' '+tip}});
+const questions=QUIZ.concat(multi,generated).map((q,i)=>({...q,id:i,a:Array.isArray(q.a)?q.a:[q.a],why:q.why||'正确表述：'+q.o[q.a]}));
+const essays=[['中国共产党成立的历史意义','方向和进程；前途和命运；世界发展趋势和格局。','结合成立前各阶级救国探索与成立后的革命实践。'],['历史和人民为何选择马克思主义','旧民主主义革命的局限；十月革命影响；五四运动；马克思主义同工人运动结合。','按照历史背景、理论作用、实践检验组织。'],['没有共产党就没有新中国','彻底的反帝反封建纲领；正确革命道路；统一战线、武装斗争、党的建设。','结合材料说明领导作用。'],['抗战胜利原因和意义','全民族抗战；党的中流砥柱作用；国际支持；民族复兴光明前景。','原因与意义分开写。'],['改革开放的历史意义','思想路线转变；工作中心转移；开启改革开放和社会主义现代化建设新时期。','结合十一届三中全会与改革实践。'],['社会主义制度确立的意义','三大改造；社会经济结构变化；为当代中国发展进步奠定根本政治前提和制度基础。','区分1949与1956。'],['社会主义没有辜负中国','制度建立、改革开放和中国特色社会主义实践；科学社会主义在当代中国的生命力。','联系材料具体成就，不只背口号。']];
+const comparisons=[['会议辨析',['二大｜反帝反封建民主革命纲领','八七｜土地革命和武装反抗国民党','遵义｜生死攸关的转折','瓦窑堡｜抗日民族统一战线策略','洛川｜全面抗战路线','七大｜毛泽东思想为指导思想','七届二中｜工作重心转移、两个务必','八大｜主要矛盾与发展生产力']],['经济制度',['1949｜新民主主义经济，多种经济成分并存','1956｜社会主义制度基本确立','1982｜计划为主、市场调节为辅','1984｜公有制基础上的有计划商品经济','1992｜社会主义市场经济改革目标','1993｜社会主义市场经济体制基本框架','1997｜公有制为主体、多种所有制共同发展','2013｜市场决定性作用，更好发挥政府作用','2019｜所有制、分配制度、市场经济体制']],['土地政策',['土地革命｜没收地主土地分配给农民','抗战｜减租减息','1946—1949｜耕者有其田','1950｜农民土地所有制','1956｜农业合作化、集体所有','改革开放｜家庭联产承包责任制','2016｜所有权、承包权、经营权三权分置']],['统一战线',['国民革命｜第一次国共合作','土地革命｜工农民主统一战线','抗日战争｜抗日民族统一战线','解放战争｜人民民主统一战线']],['理论与会议',['1945 七大｜毛泽东思想','1997 十五大｜邓小平理论','2002 十六大｜三个代表重要思想','2012 十八大｜科学发展观','2017 十九大｜习近平新时代中国特色社会主义思想']]];
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let storageOK=true;let state={master:{},fav:[],wrong:[],total:0,correct:0};try{state={...state,...JSON.parse(localStorage.getItem('sg_v2')||'{}')}}catch(e){storageOK=false}function save(){try{localStorage.setItem('sg_v2',JSON.stringify(state))}catch(e){storageOK=false;alert('浏览器限制了本地保存，请使用导出备份。')}}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let page='首页',group='全部',search='',onlyFav=false,ci=0,revealed=false,cardOrder=cards.map((_,i)=>i),order=shuffle(questions.map(q=>q.id)),pos=0,picks=[],answered=false,roundRight=0,sortItems=[],sortAnswer=[];const tabs=['首页','历史通览','专题对比','记忆卡','选择题','时间排序','分析题','收藏与备份'];
+function go(p){page=p;render()}function nav(){ $('#nav').innerHTML=tabs.map(t=>`<button class="${page===t?'active':''}" onclick="go('${t}')">${t}</button>`).join('')}
+function render(){nav();let v=$('#view');if(page==='首页'){v.innerHTML=`<div class="hero"><h2>今日复习路线</h2><p>先串联时间轴，再辨析会议与经济制度，最后闭卷自测。</p><button onclick="go('历史通览')">开始系统复习 →</button> <button onclick="go('选择题')">直接刷题</button></div><div class="grid stats">${[[records.length,'知识条目'],[cards.length,'记忆卡'],[questions.length,'练习题'],[Object.values(state.master).filter(x=>x===2).length,'已掌握卡片'],[state.wrong.length,'待复习错题'],[state.total?Math.round(state.correct/state.total*100)+'%':'—','累计正确率']].map(([n,t])=>`<article><strong>${n}</strong><span>${t}</span></article>`).join('')}</div><div class="panel" style="margin-top:15px"><h2>六条复习主线</h2><div class="grid">${['近代侵略与救国探索','新民主主义革命','社会主义革命与建设','改革开放与现代化','经济与土地制度','思想理论与重要会议'].map((t,i)=>`<article><span class="tag">0${i+1}</span><h3>${t}</h3><button onclick="group='${['近代史','革命史','建设史','经济','土地','思想'][i]}';search='';onlyFav=false;go('历史通览')">进入专题</button></article>`).join('')}</div></div>`;}
+else if(page==='历史通览'){let gs=['全部',...new Set(records.map(x=>x.g))];v.innerHTML=`<div class="panel"><h2>可检索历史知识库</h2><div class="row"><input id="search" placeholder="搜索会议、年代、政策…" value="${esc(search)}" oninput="search=this.value;list()"><select onchange="group=this.value;list()">${gs.map(g=>`<option ${g===group?'selected':''}>${g}</option>`).join('')}</select><label><input type="checkbox" ${onlyFav?'checked':''} onchange="onlyFav=this.checked;list()">仅收藏</label></div><small>点击标题查看详情与易混点；同一事件可能在不同专题重复出现。</small></div><div id="entries" class="time"></div>`;list()}
+else if(page==='专题对比'){v.innerHTML=`<div class="panel"><h2>横向对比 · 纵向演变</h2>${comparisons.map(([t,rows])=>`<h3 style="margin-top:22px">${t}</h3><div class="tablewrap"><table><thead><tr><th>阶段 / 会议</th><th>核心内容</th></tr></thead><tbody>${rows.map(r=>{let [a,b]=r.split('｜');return `<tr><td>${a}</td><td>${b}</td></tr>`}).join('')}</tbody></table></div>`).join('')}</div>`}
+else if(page==='记忆卡'){cardView()}
+else if(page==='选择题'){quizView()}
+else if(page==='时间排序'){sortView()}
+else if(page==='分析题'){v.innerHTML='<div class="panel"><h2>材料题主动回忆</h2><p>先结合材料口述，再展开参考要点。</p>'+essays.map(([q,a,b])=>`<article><details><summary>${q}</summary><p>${a}</p><div class="tip">答题思路：${b}</div></details><textarea placeholder="先写出自己的关键词…" style="width:100%;height:65px;margin-top:8px" oninput="try{localStorage.setItem('sg_essay_'+${essays.findIndex(x=>x[0]===q)},this.value)}catch(e){}">${esc(readEssay(essays.findIndex(x=>x[0]===q)))}</textarea></article>`).join('')+'</div>'}
+else{v.innerHTML=`<div class="panel"><h2>学习记录与备份</h2><p>收藏 ${state.fav.length} 条，错题 ${state.wrong.length} 道，累计答题 ${state.total} 次。</p><div class="row"><button onclick="onlyFav=true;group='全部';search='';go('历史通览')">查看收藏</button><button onclick="startQuiz(true)">重练错题</button><button onclick="backup()">导出学习记录</button><label>导入备份 <input type="file" accept=".json" onchange="restore(this)"></label></div><p class="tip">学习记录保存在当前浏览器和网址下，不自动跨设备同步。${storageOK?'':'当前存储不可用。'}</p></div>`}}
+function readEssay(i){try{return localStorage.getItem('sg_essay_'+i)||''}catch(e){return ''}}
+function list(){let rs=records.filter(r=>(group==='全部'||r.g===group)&&(!onlyFav||state.fav.includes(r.id))&&[r.y,r.t,r.d,r.tip].join(' ').includes(search.trim())).sort((a,b)=>(parseInt(a.y)||0)-(parseInt(b.y)||0));$('#entries').innerHTML=`<small>共 ${rs.length} 条</small>`+rs.map(r=>`<article><span class="tag">${esc(r.y)}</span><span class="tag">${r.g}</span><details><summary>${esc(r.t)}</summary><p>${esc(r.d)}</p>${r.tip?`<div class="tip">辨析：${esc(r.tip)}</div>`:''}</details><button style="float:right;font-size:12px" onclick="fav(${r.id},this)">${state.fav.includes(r.id)?'★ 已收藏':'☆ 收藏'}</button><div style="clear:both"></div></article>`).join('')}
+function fav(i,b){state.fav=state.fav.includes(i)?state.fav.filter(x=>x!==i):[...state.fav,i];save();b.textContent=state.fav.includes(i)?'★ 已收藏':'☆ 收藏';if(onlyFav)list()}
+function cardView(){let id=cardOrder[ci],c=cards[id];$('#view').innerHTML=`<div class="panel"><h2>主动回忆 · ${ci+1}/${cardOrder.length}</h2><div class="row"><button onclick="cardOrder=shuffle(cards.map((_,i)=>i));ci=0;revealed=false;cardView()">随机顺序</button><button onclick="let a=cards.map((_,i)=>i).filter(i=>state.master[i]!==2);if(a.length){cardOrder=a;ci=0;revealed=false;cardView()}else alert('全部已掌握')">只练未掌握</button><button onclick="cardOrder=cards.map((_,i)=>i);ci=0;revealed=false;cardView()">全部</button></div><div class="flash" onclick="revealed=!revealed;cardView()">${esc(revealed?c.a:c.q)}<small>点击${revealed?'返回问题':'揭晓答案'}</small></div><div class="row"><button onclick="moveCard(-1)">上一张</button><button onclick="rate(1)" ${revealed?'':'disabled'}>还不熟</button><button onclick="rate(2)" ${revealed?'':'disabled'}>已掌握</button><button onclick="moveCard(1)">下一张</button></div><small>只有主动评定为已掌握才计入进度。</small></div>`}
+function moveCard(n){ci=(ci+n+cardOrder.length)%cardOrder.length;revealed=false;cardView()}function rate(n){state.master[cardOrder[ci]]=n;save();moveCard(1)}
+function startQuiz(wrong){order=shuffle(wrong?state.wrong:questions.map(q=>q.id));pos=0;picks=[];answered=false;roundRight=0;go('选择题')}
+function quizView(){let q=questions[order[pos]];if(!q){$('#view').innerHTML=`<div class="panel"><h2>${order.length?'本轮结束':'暂无错题'}</h2><p>正确 ${roundRight}/${order.length}</p><button onclick="startQuiz(false)">重新开始</button> <button onclick="startQuiz(true)">错题重练</button></div>`;return}$('#view').innerHTML=`<div class="panel"><div class="row"><span class="tag">${q.a.length>1?'多选':'单选'}</span><span>第 ${pos+1}/${order.length} 题</span></div><div class="progress"><i style="width:${100*(pos+Number(answered))/order.length}%"></i></div><h2 style="margin-top:15px">${esc(q.q)}</h2><div class="options">${q.o.map((o,i)=>`<button class="${answered?(q.a.includes(i)?'good':picks.includes(i)?'bad':''):picks.includes(i)?'active':''}" onclick="pick(${i})">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>${answered?`<p class="tip">${same()?'回答正确':'回答错误'}｜${esc(q.why)}</p>`:''}<div class="row"><button onclick="${answered?'next()':'submit()'}">${answered?'下一题':'提交答案'}</button><button onclick="startQuiz(false)">重新开始</button><button onclick="startQuiz(true)">错题专项</button></div></div>`}
+function pick(i){if(answered)return;let q=questions[order[pos]];picks=q.a.length===1?[i]:picks.includes(i)?picks.filter(x=>x!==i):[...picks,i];quizView()}function same(){let a=questions[order[pos]].a;return a.length===picks.length&&a.every(i=>picks.includes(i))}function submit(){if(answered||!picks.length)return;answered=true;state.total++;let id=order[pos];if(same()){state.correct++;roundRight++;state.wrong=state.wrong.filter(x=>x!==id)}else if(!state.wrong.includes(id))state.wrong.push(id);save();quizView()}function next(){pos++;picks=[];answered=false;quizView()}
+function newSort(){let pool=EXTRA.filter(x=>/^\d{4}$/.test(x[1]));let set=[];for(let x of shuffle(pool)){if(!set.some(y=>y[1]===x[1]))set.push(x);if(set.length===5)break}sortAnswer=set.sort((a,b)=>a[1]-b[1]);sortItems=shuffle(sortAnswer);sortView()}function sortView(){if(!sortItems.length){newSort();return}$('#view').innerHTML=`<div class="panel"><h2>历史事件排序</h2><p>使用上下箭头，把事件按发生时间从早到晚排列。</p>${sortItems.map((x,i)=>`<article><strong>${i+1}. ${esc(x[2])}</strong><div class="row"><button onclick="swap(${i},-1)">↑</button><button onclick="swap(${i},1)">↓</button></div></article>`).join('')}<button onclick="checkSort()">检查顺序</button> <button onclick="newSort()">换一组</button><div id="sortFeedback"></div></div>`}function swap(i,d){let j=i+d;if(j<0||j>=sortItems.length)return;[sortItems[i],sortItems[j]]=[sortItems[j],sortItems[i]];sortView()}function checkSort(){$('#sortFeedback').innerHTML='<p class="tip">'+(sortItems.every((x,i)=>x===sortAnswer[i])?'全部正确！':'参考顺序：')+'</p>'+sortAnswer.map(x=>`<p>${esc(x[1])} · ${esc(x[2])}</p>`).join('')}
+function backup(){let a=document.createElement('a');let blob=new Blob([JSON.stringify({version:2,state,essays:essays.map((_,i)=>readEssay(i))},null,2)],{type:'application/json'});a.href=URL.createObjectURL(blob);a.download='史纲学习记录.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}async function restore(input){try{let x=JSON.parse(await input.files[0].text());if(x.version!==2||!x.state||!Array.isArray(x.state.fav)||!Array.isArray(x.state.wrong)||typeof x.state.master!=='object'||!x.state.master||!Number.isFinite(x.state.total)||!Number.isFinite(x.state.correct))throw Error();if(!confirm('覆盖现有学习记录？'))return;state={master:x.state.master,fav:x.state.fav.filter(i=>records[i]),wrong:x.state.wrong.filter(i=>questions[i]),total:x.state.total,correct:x.state.correct};save();if(Array.isArray(x.essays))x.essays.slice(0,essays.length).forEach((a,i)=>localStorage.setItem('sg_essay_'+i,String(a)));render()}catch(e){alert('无法导入：请检查备份格式或浏览器存储权限。')}}render();
+</script></body></html>
